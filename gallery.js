@@ -60,7 +60,7 @@
         prev[i] = key;
         var ang = Math.max(-55, Math.min(55, -off * 70));
         cards[i].style.transform = 'perspective(1100px) rotateY(' + ang.toFixed(1) + 'deg) scale(' + (0.8 + 0.2 * k).toFixed(3) + ')';
-        cards[i].style.opacity = (0.35 + 0.65 * k).toFixed(2);
+        cards[i].style.opacity = (0.88 + 0.12 * k).toFixed(2);
       }
       if (Math.abs(off) < bestD) { bestD = Math.abs(off); best = i; }
     }
@@ -82,7 +82,13 @@
   });
 
   addEventListener('scroll', onScroll, { passive: true });
-  var rz; addEventListener('resize', function () { clearTimeout(rz); rz = setTimeout(layout, 150); });
+  // Phone browsers fire "resize" when the address bar hides or shows while scrolling. Rebuilding the
+  // section then would make the page jump, so a small height-only change is ignored on touch screens.
+  var rz, lw = innerWidth, lh = innerHeight, touch = window.matchMedia && matchMedia('(pointer: coarse)').matches;
+  addEventListener('resize', function () {
+    if (touch && innerWidth === lw && Math.abs(innerHeight - lh) < 160) return;
+    clearTimeout(rz); rz = setTimeout(function () { lw = innerWidth; lh = innerHeight; layout(); }, 150);
+  });
   addEventListener('load', layout);
   setup();
 })();
